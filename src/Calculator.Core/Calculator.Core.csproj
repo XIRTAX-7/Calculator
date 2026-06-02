@@ -6,6 +6,9 @@
     <Nullable>enable</Nullable>
     <RootNamespace>Calculator.Core</RootNamespace>
     <AssemblyName>Calculator.Core</AssemblyName>
+    <EnableNETAnalyzers>true</EnableNETAnalyzers>
+    <AnalysisLevel>latest</AnalysisLevel>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
   </PropertyGroup>
 
 </Project>
