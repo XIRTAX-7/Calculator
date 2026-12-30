@@ -10,10 +10,14 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: calculator-ci-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   build:
-    # Only explicit manual runs of commits pushed to the default branch use the local container.
-    runs-on: ${{ fromJSON(github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/master' && github.repository == 'XIRTAX-7/Calculator' && '["self-hosted","linux","x64","calculator-docker"]' || '["ubuntu-latest"]') }}
+    # Only trusted master pushes use Docker. Manual checks run on GitHub.
+    runs-on: ${{ fromJSON(github.event_name == 'push' && github.ref == 'refs/heads/master' && github.repository == 'XIRTAX-7/Calculator' && '["self-hosted","linux","x64","calculator-docker"]' || '["ubuntu-latest"]') }}
     timeout-minutes: 15
 
     steps:
