@@ -3,6 +3,7 @@
 Считает локально, поддерживает проценты и показывает порядок операций.</p>
 
 <p align="center">
+  <a href="https://github.com/XIRTAX-7/Calculator/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/XIRTAX-7/Calculator/actions/workflows/ci.yml/badge.svg?branch=master"></a>
   <img alt=".NET 10" src="https://img.shields.io/badge/.NET-10-512BD4?style=flat-square">
   <img alt="C sharp" src="https://img.shields.io/badge/C%23-14-282933?style=flat-square">
   <img alt="Windows x64" src="https://img.shields.io/badge/Windows-x64-2864b3?style=flat-square">
