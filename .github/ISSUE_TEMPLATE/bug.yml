@@ -1,0 +1,23 @@
+name: Ошибка в Calculator
+description: Неверный результат, проблема с запуском или интерфейсом
+title: "[Bug] "
+body:
+  - type: dropdown
+    id: client
+    attributes:
+      label: Где возникла ошибка?
+      options: [Web, CLI, Core, Packaging]
+    validations:
+      required: true
+  - type: input
+    attributes:
+      label: Версия и окружение
+      placeholder: "1.1.0, Windows 11 x64, Chrome"
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: Как воспроизвести
+      description: Укажите выражение или команду, ожидаемый и фактический результат.
+    validations:
+      required: true

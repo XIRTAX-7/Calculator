@@ -1,27 +1,23 @@
-# Демонстрация
+# Попробовать Calculator
 
-## Запуск
+Запустите `dotnet run --project src/Calculator.Web`. Введите `2400 × (1 − 15%)` и нажмите Enter. Получится **2040**. Нажмите на расчёт в истории, замените 15 на 20 и снова нажмите Enter. Новая сумма — **1920**.
 
-```bash
-dotnet run --project src/Calculator.Cli
+[Тёмная тема](images/desktop.png) · [Светлая тема](images/mobile.png) · [Пример вывода CLI](images/cli.png)
+
+## Вычисления из файла
+
+```powershell
+Get-Content examples/expressions.txt | dotnet run --no-launch-profile --project src/Calculator.Cli -- --json
 ```
 
-## Примеры ввода
+Вторая строка файла специально содержит деление на ноль. CLI вернёт код 1, но посчитает и третью строку.
 
-| Выражение | Результат |
-|-----------|-----------|
-| `2+3` | `5` |
-| `2+3*4` | `14` |
-| `(2+3)*4` | `20` |
-| `-5+3` | `-2` |
-| `( -2 + 1 )` | `-1` |
-| `3.5+1.5` | `5` |
-| `10/0` | `Ошибка: деление на ноль` |
-| `2++3` | `Введите корректное выражение!` |
-| `exit` | выход из программы |
+## Порядок операций
 
-## Запись демо
+```text
+> calc-cli --postfix "2400 * 15%"
+RPN  2400 15 % *
+360
+```
 
-Для README можно записать GIF через [Windows Terminal](https://github.com/microsoft/terminal) или сессию через [asciinema](https://asciinema.org/).
-
-Сохраните вывод в `examples/sample-session.txt` для воспроизводимого примера без скриншота.
+[Разбор алгоритма](algorithm.md)

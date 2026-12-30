@@ -2,89 +2,67 @@ namespace Calculator.Core;
 
 public sealed class ExpressionParser
 {
-    private static bool IsDelimiter(char c) => c is ' ' or '=';
+    public const int MaxLength = 1024;
 
-    private static bool IsOperator(char c) => "+-/*()".Contains(c);
-
-    private static bool IsNumberChar(char c) => char.IsDigit(c) || c == '.';
-
-    private static int GetPriority(char op) => op switch
+    private static int Priority(char op) => op switch
     {
-        '(' => 0,
-        ')' => 1,
-        '+' or '-' => 2,
-        '*' or '/' => 3,
-        _ => 4,
+        '~' => 3, // Prefix minus
+        '*' or '/' => 2,
+        '+' or '-' => 1,
+        _ => 0,
     };
 
     public string ToPostfix(string infix)
     {
+        if (string.IsNullOrWhiteSpace(infix) || infix.Length > MaxLength)
+            throw new FormatException();
+
+        var text = ExpressionNormalizer.Normalize(infix);
         var output = new List<string>();
-        var operatorStack = new Stack<char>();
-
-        for (var i = 0; i < infix.Length; i++)
+        var operators = new Stack<char>();
+        var operand = true;
+        for (var i = 0; i < text.Length; i++)
         {
-            var current = infix[i];
-
-            if (IsDelimiter(current))
+            var c = text[i];
+            if (char.IsWhiteSpace(c)) continue;
+            if (char.IsAsciiDigit(c) || c == '.')
             {
-                continue;
-            }
-
-            if (IsNumberChar(current))
-            {
-                var number = current.ToString();
-                while (i + 1 < infix.Length && IsNumberChar(infix[i + 1]))
+                if (!operand) throw new FormatException();
+                var start = i;
+                var dots = 0;
+                while (i < text.Length && (char.IsAsciiDigit(text[i]) || text[i] == '.'))
                 {
-                    i++;
-                    number += infix[i];
+                    if (text[i++] == '.' && ++dots > 1) throw new FormatException();
                 }
-
-                output.Add(number);
-                continue;
+                if (i - start == dots) throw new FormatException();
+                output.Add(text[start..i]);
+                i--;
+                operand = false;
             }
-
-            if (!IsOperator(current))
+            else if (operand && c is '(' or '-')
             {
-                continue;
+                operators.Push(c == '-' ? '~' : c);
             }
-
-            if (current == '(')
+            else if (operand) throw new FormatException();
+            else if (c == ')')
             {
-                operatorStack.Push(current);
-                continue;
+                while (operators.Count > 0 && operators.Peek() != '(')
+                    output.Add(operators.Pop().ToString());
+                if (!operators.TryPop(out _)) throw new FormatException();
             }
-
-            if (current == ')')
+            else if (c == '%') output.Add("%");
+            else if (c is '+' or '-' or '*' or '/')
             {
-                while (operatorStack.Count > 0 && operatorStack.Peek() != '(')
-                {
-                    output.Add(operatorStack.Pop().ToString());
-                }
-
-                if (operatorStack.Count > 0)
-                {
-                    operatorStack.Pop();
-                }
-
-                continue;
+                while (operators.TryPeek(out var top) && Priority(top) >= Priority(c))
+                    output.Add(operators.Pop().ToString());
+                operators.Push(c);
+                operand = true;
             }
-
-            while (operatorStack.Count > 0
-                   && operatorStack.Peek() != '('
-                   && GetPriority(current) <= GetPriority(operatorStack.Peek()))
-            {
-                output.Add(operatorStack.Pop().ToString());
-            }
-
-            operatorStack.Push(current);
+            else throw new FormatException();
         }
 
-        while (operatorStack.Count > 0)
-        {
-            output.Add(operatorStack.Pop().ToString());
-        }
-
+        if (operand || operators.Contains('(')) throw new FormatException();
+        foreach (var op in operators) output.Add(op.ToString());
         return string.Join(' ', output);
     }
 }

@@ -1,0 +1,20 @@
+Calculator 1.1.0  /  Windows x64
+https://github.com/XIRTAX-7/Calculator
+
+Web  ·  Calculator.exe
+Запустите Calculator.exe и оставьте окно консоли открытым.
+Калькулятор откроется в браузере. Если этого не произошло,
+перейдите по адресу из консоли. Ctrl+C останавливает приложение.
+Open Calculator.exe and keep the console open. Follow the printed
+loopback URL if the browser does not open. Press Ctrl+C to stop.
+
+CLI  ·  calc-cli.exe
+Запустите calc-cli.exe для диалога или откройте PowerShell в папке.
+Run calc-cli.exe interactively or use PowerShell in this directory.
+
+  .\calc-cli.exe "(1280 + 320) * 1.2"
+  .\calc-cli.exe --postfix "2400 * 15%"
+  .\calc-cli.exe --json "0.1 + 0.2"
+
+15% = 0.15   /   1,2 = 1.2   /   help · history · clear · exit
+MIT License  /  XIRTAX-7

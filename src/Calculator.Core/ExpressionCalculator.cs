@@ -1,29 +1,28 @@
+using System.Globalization;
+
 namespace Calculator.Core;
 
 public sealed class ExpressionCalculator
 {
-    private readonly ExpressionValidator _validator = new();
     private readonly ExpressionParser _parser = new();
     private readonly ExpressionEvaluator _evaluator = new();
 
-    public CalculationResult Calculate(string expression)
+    public CalculationResult Calculate(string? expression)
     {
-        var validation = _validator.TryValidate(expression);
-        if (!validation.IsValid)
-        {
-            return CalculationResult.Failure(validation.ErrorMessage!);
-        }
-
+        if (expression is { Length: > ExpressionParser.MaxLength })
+            return CalculationResult.Failure("Выражение длиннее 1024 символов");
         try
         {
-            var normalized = ExpressionNormalizer.Normalize(expression.Trim());
-            var postfix = _parser.ToPostfix(normalized);
-            var value = _evaluator.Evaluate(postfix);
-            return CalculationResult.Success(value);
+            var postfix = _parser.ToPostfix(expression ?? "");
+            var value = _evaluator.EvaluateDecimal(postfix);
+            return CalculationResult.Success((double)value) with
+            {
+                Text = value.ToString("0.############################", CultureInfo.InvariantCulture),
+                Postfix = postfix,
+            };
         }
-        catch (DivideByZeroException)
-        {
-            return CalculationResult.Failure(ErrorMessages.DivisionByZero);
-        }
+        catch (DivideByZeroException) { return CalculationResult.Failure(ErrorMessages.DivisionByZero); }
+        catch (OverflowException) { return CalculationResult.Failure("Число вне диапазона decimal"); }
+        catch (FormatException) { return CalculationResult.Failure(ErrorMessages.InvalidExpression); }
     }
 }

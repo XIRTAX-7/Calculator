@@ -1,25 +1,13 @@
-# Contributing
+# Участие в разработке
 
-Спасибо за интерес к проекту!
+Для сборки нужен .NET 10 SDK. Создайте отдельную ветку, добавьте тест для изменённого поведения и выполните следующие команды.
 
-## Как внести изменения
+```sh
+dotnet build Calculator.sln -c Release
+dotnet test Calculator.sln -c Release --no-build
+dotnet format Calculator.sln --verify-no-changes
+```
 
-1. Сделайте fork репозитория
-2. Создайте ветку: `git checkout -b feature/my-change`
-3. Внесите изменения
-4. Убедитесь, что проходят проверки:
-   ```bash
-   dotnet build Calculator.sln -c Release
-   dotnet test Calculator.sln -c Release
-   ```
-5. Откройте Pull Request с кратким описанием изменений
+Правила арифметики реализуйте в Calculator.Core. Проверьте один и тот же пример в браузере и терминале. Для изменений интерфейса приложите скриншоты при ширине 390 и 1280 пикселей.
 
-## Стиль кода
-
-- Следуйте [.editorconfig](.editorconfig)
-- Бизнес-логика — только в `Calculator.Core`
-- Новое поведение покрывайте unit-тестами в `Calculator.Core.Tests`
-
-## Сообщения коммитов
-
-Используйте понятные префиксы: `feat:`, `fix:`, `docs:`, `test:`, `chore:`.
+В описании ошибки укажите версию, полное выражение, фактический и ожидаемый результат. Удалите из примеров персональные данные.

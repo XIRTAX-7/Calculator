@@ -1,59 +1,38 @@
+using System.Globalization;
+
 namespace Calculator.Core;
 
 public sealed class ExpressionEvaluator
 {
-    private static bool IsDelimiter(char c) => c is ' ' or '=';
+    public double Evaluate(string postfix) => (double)EvaluateDecimal(postfix);
 
-    private static bool IsOperator(char c) => "+-/*".Contains(c);
-
-    private static bool IsNumberChar(char c) => char.IsDigit(c) || c == '.';
-
-    public double Evaluate(string postfix)
+    public decimal EvaluateDecimal(string postfix)
     {
-        var values = new Stack<double>();
-
-        for (var i = 0; i < postfix.Length; i++)
+        var stack = new Stack<decimal>();
+        foreach (var token in postfix.Split(' ', StringSplitOptions.RemoveEmptyEntries))
         {
-            var current = postfix[i];
-
-            if (IsDelimiter(current))
+            if (token is "~" or "%")
             {
-                continue;
+                if (!stack.TryPop(out var value)) throw new FormatException();
+                stack.Push(token == "~" ? -value : value / 100m);
             }
-
-            if (IsNumberChar(current))
+            else if (token is "+" or "-" or "*" or "/")
             {
-                var number = current.ToString();
-                while (i + 1 < postfix.Length && IsNumberChar(postfix[i + 1]))
+                if (!stack.TryPop(out var right) || !stack.TryPop(out var left))
+                    throw new FormatException();
+                stack.Push(token switch
                 {
-                    i++;
-                    number += postfix[i];
-                }
-
-                values.Push(double.Parse(number, System.Globalization.CultureInfo.InvariantCulture));
-                continue;
+                    "+" => left + right,
+                    "-" => left - right,
+                    "*" => left * right,
+                    _ => left / right,
+                });
             }
-
-            if (!IsOperator(current))
+            else
             {
-                continue;
+                stack.Push(decimal.Parse(token, NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture));
             }
-
-            var right = values.Pop();
-            var left = values.Pop();
-
-            var result = current switch
-            {
-                '+' => left + right,
-                '-' => left - right,
-                '*' => left * right,
-                '/' => left / right,
-                _ => throw new InvalidOperationException($"Unsupported operator: {current}"),
-            };
-
-            values.Push(result);
         }
-
-        return values.Peek();
+        return stack.Count == 1 ? stack.Pop() : throw new FormatException();
     }
 }

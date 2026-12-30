@@ -1,88 +1,90 @@
-# Calculator
+<h1 align="center">Calculator</h1>
+<p align="center"><strong>Калькулятор выражений для браузера и терминала</strong><br>
+Считает локально, поддерживает проценты и показывает порядок операций.</p>
 
-*Консольный калькулятор выражений на алгоритме сортировочной станции — C# / .NET 8*
+<p align="center">
+  <img alt=".NET 10" src="https://img.shields.io/badge/.NET-10-512BD4?style=flat-square">
+  <img alt="C sharp" src="https://img.shields.io/badge/C%23-14-282933?style=flat-square">
+  <img alt="Windows x64" src="https://img.shields.io/badge/Windows-x64-2864b3?style=flat-square">
+  <a href="LICENSE"><img alt="MIT License" src="https://img.shields.io/badge/license-MIT-476835?style=flat-square"></a>
+</p>
 
-[English](README.en.md)
+<p align="center"><a href="README.en.md">English</a> · <a href="#запуск">Запуск</a> · <a href="docs/demo.md">Примеры</a> · <a href="docs/algorithm.md">Алгоритм</a> · <a href="https://github.com/XIRTAX-7/Calculator/releases">Релизы</a></p>
 
-![CI](https://github.com/XIRTAX-7/Calculator/actions/workflows/ci.yml/badge.svg)
-![.NET](https://img.shields.io/badge/.NET-8.0-512BD4)
-![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)
+![Calculator в тёмной теме с клавиатурой и пятью вычислениями в истории](docs/images/desktop.png)
 
-Интерактивный консольный калькулятор арифметических выражений. Ядро реализует алгоритм **сортировочной станции (Shunting-yard)** без сторонних parser-библиотек.
+## Запуск
 
-## Демо
+| Вариант | С чего начать |
+| --- | --- |
+| **Web** | В распакованном архиве Web откройте `Calculator.exe`. В браузере появится калькулятор. Чтобы остановить локальный сервер, нажмите Ctrl+C в консоли. |
+| **CLI** | Откройте `calc-cli.exe` для диалога или передайте выражение в кавычках из PowerShell. |
 
-```
-Введите выражение: (2+3)*4
-20
-Введите выражение: 2+3*4
-14
-Введите выражение: -5+3
--2
-Введите выражение: 10/0
-Ошибка: деление на ноль
-Введите выражение: exit
-```
+Для автономных сборок Windows x64 достаточно распаковать соответствующий ZIP из [релизов](https://github.com/XIRTAX-7/Calculator/releases). Отдельная установка .NET не требуется. Для запуска из исходников нужен SDK .NET 10.
 
-Полный пример сессии: [examples/sample-session.txt](examples/sample-session.txt)
-
-## Почему это интересно
-
-- **Алгоритм:** классический Shunting-yard (Dijkstra, 1961) — инфикс → постфикс → вычисление через стек
-- **Архитектура:** разделение `Calculator.Core` (логика) и `Calculator.Cli` (I/O) для тестируемости
-- **Качество:** 35 unit-тестов на парсер, вычислитель, валидатор и edge cases
-- **CI:** автоматическая сборка и тесты на каждый push/PR
-
-## Возможности
-
-| Поддерживается | Не поддерживается |
-|----------------|-------------------|
-| `+`, `-`, `*`, `/` | Степени (`^`) |
-| Скобки `()` | Функции (`sin`, `cos`) |
-| Унарный минус (`-5`, `(-2)`) | Переменные |
-| Целые и дробные числа | |
-
-## Быстрый старт
-
-**Требования:** [.NET 8 SDK](https://dotnet.microsoft.com/download/dotnet/8.0)
-
-```bash
+```powershell
 git clone https://github.com/XIRTAX-7/Calculator.git
 cd Calculator
-dotnet build
-dotnet run --project src/Calculator.Cli
+dotnet run --project src/Calculator.Web
 ```
 
-## Тесты
+Для консоли выполните `dotnet run --project src/Calculator.Cli`. Обе версии используют одну библиотеку `Calculator.Core`.
 
-```bash
-dotnet test
+## Работа с выражениями
+
+<table>
+<tr><td width="34%"><img src="docs/images/mobile.png" alt="Светлая тема при ширине окна 390 пикселей"></td>
+<td valign="top">
+
+### Клавиатура и мышь
+
+- Введите выражение. Результат обновится автоматически.
+- **Enter** или **=** добавляет расчёт в историю. **Esc** очищает поле.
+- Нажмите строку в истории, чтобы изменить выражение. Последние 50 расчётов доступны до перезагрузки страницы.
+- Кнопка копирования переносит число без разделителей тысяч, с десятичной точкой.
+
+### Примеры
+
+| Выражение | Результат |
+| --- | ---: |
+| `0,1 + 0.2` | 0,3 |
+| `2400 × 15%` | 360 |
+| `2400 × (1 − 15%)` | 2040 |
+| `−(2 + 3) × −4` | 20 |
+| `1 ÷ (5 − 5)` | Ошибка |
+
+**Процент делит на 100.** Выражение `200 + 10%` даёт 200,1. Для прибавления 10% используйте `200 × 1,10`.
+
+</td></tr>
+</table>
+
+## Консоль и автоматизация
+
+![Примеры вывода calc-cli](docs/images/cli.png)
+
+```powershell
+.\calc-cli.exe "(1280 + 320) * 1.2"
+.\calc-cli.exe --postfix "2400 * 15%"
+@("1/2", "1/0", "12+3") | .\calc-cli.exe --json
 ```
 
-## Архитектура
+В интерактивном режиме доступны `help`, `history`, `clear`, `exit`. В пакетном режиме одна непустая строка соответствует одному ответу. С флагом `--json` программа выдаёт JSON Lines. Число в поле `result` передаётся строкой для сохранения точности. Код завершения равен `1`, если хотя бы одно вычисление не удалось. Остальные строки обрабатываются.
 
+## Как это работает
+
+`Ввод → нормализация → сортировочная станция → постфиксная запись → стек decimal`
+
+- [Алгоритм на примере](docs/algorithm.md) и [структура проекта](docs/architecture.md).
+- До 1024 символов на выражение. Используется точность .NET `decimal`. Для умножения нужен явный знак. Научная запись и переменные не поддерживаются.
+- Веб-сервер слушает только `127.0.0.1`. История остаётся в памяти вкладки. Внешние скрипты и облачные сервисы для вычислений не используются.
+
+## Проверка и выпуск
+
+```powershell
+dotnet test Calculator.sln -c Release
+dotnet format Calculator.sln --verify-no-changes
+./scripts/release.ps1
+./scripts/verify-release.ps1
 ```
-src/Calculator.Cli          → REPL, ввод/вывод
-src/Calculator.Core         → парсинг, валидация, вычисление
-tests/Calculator.Core.Tests → unit-тесты
-```
 
-Подробнее: [docs/architecture.md](docs/architecture.md), [docs/algorithm.md](docs/algorithm.md)
-
-## Сборка исполняемого файла
-
-```bash
-dotnet publish src/Calculator.Cli -c Release -r win-x64 --self-contained false
-```
-
-Артефакт: `src/Calculator.Cli/bin/Release/net8.0/win-x64/publish/`
-
-> Артефакты сборки (`bin/`, `obj/`) не коммитятся в репозиторий.
-
-## Автор
-
-**[XIRTAX-7](https://github.com/XIRTAX-7)** — pet project / algorithm practice, 2016 → 2026 (миграция на .NET 8)
-
-## Лицензия
-
-[MIT](LICENSE)
+[Сборка релиза](docs/release.md) · [Изменения](CHANGELOG.md) · [Как помочь](CONTRIBUTING.md) · [MIT](LICENSE)

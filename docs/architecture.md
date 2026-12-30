@@ -1,83 +1,20 @@
 # Архитектура
 
-## Обзор
-
-Проект разделён на три слоя: библиотека ядра, консольный хост и тесты.
-
-```
-┌─────────────────────┐
-│   Calculator.Cli    │  REPL, Console I/O
-└──────────┬──────────┘
-           │ uses
-┌──────────▼──────────┐
-│  Calculator.Core    │  Чистая бизнес-логика
-│  ─────────────────  │
-│  ExpressionValidator│
-│  ExpressionParser   │
-│  ExpressionEvaluator│
-│  ExpressionCalculator (facade)
-└──────────┬──────────┘
-           │ tested by
-┌──────────▼──────────┐
-│ Calculator.Core.Tests│
-└─────────────────────┘
+```mermaid
+flowchart LR
+    K[Клавиатура / мышь] --> B[Браузер]
+    B -->|HTTP POST /calculate на 127.0.0.1| W[Calculator.Web]
+    T[Аргументы / stdin] --> C[Calculator.Cli]
+    W --> E[Calculator.Core]
+    C --> E
+    E --> P[Нормализация и парсер]
+    P --> R[Постфиксная запись]
+    R --> S[Стек decimal]
 ```
 
-## Поток данных
+- [Core](../src/Calculator.Core) отвечает за синтаксис и вычисления. `CalculationResult.Text` сохраняет точное десятичное представление. Свойство `Value` оставлено для совместимости с клиентами, использующими double.
+- [Web](../src/Calculator.Web) отдаёт встроенную страницу через Kestrel. Порт выбирается автоматически. С параметром `--port 51876` браузер нужно открыть самостоятельно. Клиент игнорирует устаревшие ответы при быстром вводе.
+- [Cli](../src/Calculator.Cli) читает аргументы или stdin. В текстовом режиме ошибки направляются в stderr, в режиме JSON — в одну строку stdout на каждый запрос.
+- [Тесты](../tests/Calculator.Core.Tests) проверяют вычисления и ошибки. [Проверка архивов](../scripts/verify-release.ps1) запускает оба опубликованных приложения отдельно от исходников.
 
-```
-Ввод пользователя
-       │
-       ▼
-ExpressionCalculator.Calculate()
-       │
-       ├── ExpressionValidator.TryValidate()  → ошибка? → сообщение
-       │
-       ├── ExpressionNormalizer.Normalize() → унарный минус, пробелы
-       │
-       ├── ExpressionParser.ToPostfix()     → "2 3 4 * +"
-       │
-       └── ExpressionEvaluator.Evaluate()    → 14.0
-```
-
-## Компоненты
-
-### `ExpressionValidator`
-
-Проверяет синтаксис до вычисления: допустимые символы, скобки, операторы, деление на ноль. Возвращает `ValidationResult` — без привязки к консоли.
-
-### `ExpressionParser`
-
-Реализует Shunting-yard: инфикс → постфикс.
-
-### `ExpressionEvaluator`
-
-Вычисляет постфиксное выражение через стек `double`.
-
-### `ExpressionCalculator`
-
-Фасад: validate → normalize → parse → evaluate. Единая точка входа для CLI и тестов.
-
-### `Calculator.Cli`
-
-Только цикл ввода-вывода. Команды `exit` / `quit` для выхода.
-
-## Почему Core отделён от Cli
-
-1. **Тестируемость** — логику можно покрыть unit-тестами без эмуляции консоли
-2. **Повторное использование** — Core можно подключить к другому UI (GUI, API) без изменений
-3. **SRP** — валидатор не пишет в `Console`, CLI не содержит алгоритм парсинга
-
-## Структура репозитория
-
-```
-Calculator/
-├── src/
-│   ├── Calculator.Core/
-│   └── Calculator.Cli/
-├── tests/
-│   └── Calculator.Core.Tests/
-├── docs/
-├── examples/
-└── Calculator.sln
-```
+Пример тела POST /calculate — `{"expression":"25*12%"}`. Ответ содержит `text`, `postfix` и `errorMessage`. Ошибки вычислений возвращаются в поле errorMessage. База данных не требуется.
