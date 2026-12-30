@@ -11,7 +11,7 @@ if ($LASTEXITCODE -eq 0) { return }
 $token = gh api -X POST "repos/$repo/actions/runners/registration-token" --jq .token
 if ($LASTEXITCODE -or !$token) { throw 'GitHub registration token unavailable' }
 try {
-    $token | docker compose -f $compose exec -T runner bash -ec 'read -r token; ./config.sh --unattended --url https://github.com/XIRTAX-7/Calculator --token "$(printf %s "$token" | tr -d "\r")" --name calculator-linux --labels calculator-docker --work _work --replace && touch .registered'
+    $token | docker compose -f $compose exec -T runner bash -ec 'read -r token; ./config.sh --unattended --url https://github.com/XIRTAX-7/Calculator --token "$(printf %s "$token" | tr -d "\r")" --name calculator-linux --labels calculator-docker,studio403-linux --work _work --replace && touch .registered'
     if ($LASTEXITCODE) { throw 'Runner registration failed' }
 } finally {
     Remove-Variable token

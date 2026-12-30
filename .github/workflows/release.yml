@@ -1,0 +1,45 @@
+name: Release
+on:
+  push:
+    tags: ['v*.*.*']
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    if: github.repository == 'XIRTAX-7/Calculator'
+    runs-on: windows-latest
+    timeout-minutes: 25
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Match version to tag
+        shell: pwsh
+        run: |
+          $version = ([xml](Get-Content Directory.Build.props -Raw)).Project.PropertyGroup.Version
+          if ($version -notmatch '^\d+\.\d+\.\d+$' -or $env:GITHUB_REF_NAME -cne "v$version") {
+            throw 'Tag must match Directory.Build.props'
+          }
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - name: Build, test and package Windows x64
+        shell: pwsh
+        run: ./scripts/release.ps1
+      - name: Verify checksums and run both applications
+        shell: pwsh
+        run: ./scripts/verify-release.ps1
+      - name: Create draft for review
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $tag = $env:GITHUB_REF_NAME
+          $files = @(Get-ChildItem "artifacts/$tag" -File -Include *.zip,SHA256SUMS.txt -Recurse | Where-Object { $_.Directory.Name -eq $tag })
+          if ($files.Count -ne 3) { throw 'Missing release assets' }
+          $paths = $files.FullName
+          gh release create $tag --verify-tag --draft --generate-notes --title "Calculator $($tag.Substring(1))" @paths
