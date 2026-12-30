@@ -1,0 +1,32 @@
+name: calculator-ci
+services:
+  runner:
+    image: myoung34/github-runner@sha256:e47072a81a907b766bcbe01db1ea8a9439ff842de137378cbee69a6b336d651d
+    user: runner
+    init: true
+    restart: unless-stopped
+    working_dir: /actions-runner
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+    cpus: 2
+    mem_limit: 4g
+    pids_limit: 512
+    environment:
+      HOME: /home/runner
+      DOTNET_INSTALL_DIR: /home/runner/.dotnet
+      DOTNET_CLI_TELEMETRY_OPTOUT: "1"
+      HTTP_PROXY: ${RUNNER_PROXY:-}
+      HTTPS_PROXY: ${RUNNER_PROXY:-}
+      http_proxy: ${RUNNER_PROXY:-}
+      https_proxy: ${RUNNER_PROXY:-}
+      no_proxy: localhost,127.0.0.1
+    entrypoint: ["/bin/bash", "-ec"]
+    command:
+      - |
+        until test -f .registered; do sleep 2; done
+        exec ./run.sh
+    logging:
+      options:
+        max-size: 10m
+        max-file: "3"
