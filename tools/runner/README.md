@@ -1,6 +1,6 @@
 # Calculator CI
 
-Push в master репозитория XIRTAX-7/Calculator направляется на Linux-раннер с меткой calculator-docker. Для pull request используется ubuntu-latest на GitHub. Не направляйте код из внешних PR в локальный контейнер.
+Ручной запуск CI через Actions → Run workflow на master репозитория XIRTAX-7/Calculator направляется на Linux-раннер с меткой calculator-docker. Для push и pull request используется ubuntu-latest на GitHub. Не направляйте код из внешних PR в локальный контейнер.
 
 ## Подключение
 
