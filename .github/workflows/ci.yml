@@ -12,7 +12,7 @@ permissions:
 jobs:
   build:
     # Only trusted pushes to the default branch use the local container.
-    runs-on: ${{ github.event_name == 'push' && github.ref == 'refs/heads/master' && github.repository == 'XIRTAX-7/Calculator' && 'calculator-docker' || 'ubuntu-latest' }}
+    runs-on: ${{ fromJSON(github.event_name == 'push' && github.ref == 'refs/heads/master' && github.repository == 'XIRTAX-7/Calculator' && '["self-hosted","linux","x64","calculator-docker"]' || '["ubuntu-latest"]') }}
     timeout-minutes: 15
 
     steps:
